@@ -178,7 +178,7 @@ function MiniPiece({ shape, color, unit = 18 }: { shape: Shape; color: number; u
 
 /* ---------------- Main component ---------------- */
 
-type Phase = 'play' | 'drop' | 'stomp' | 'won' | 'stuck'
+type Phase = 'play' | 'clearing' | 'drop' | 'stomp' | 'won' | 'stuck'
 interface Burst {
   id: number
   r: number
@@ -298,6 +298,7 @@ export default function StompMiniToy() {
 
     const nextCollected = collected.slice()
     if (rows.length || cols.length) {
+      setPhase('clearing')
       const cleared = new Set<string>()
       rows.forEach((r) => {
         for (let c = 0; c < N; c++) cleared.add(`${r}-${c}`)
@@ -334,7 +335,10 @@ export default function StompMiniToy() {
           if (!remaining.length || !anyFit(remaining, after)) {
             setPhase('stuck')
             setAnnounce('Out of moves — try again!')
-          } else setAnnounce(`Line cleared! ${nextCollected.filter(Boolean).length} of 4 golden targets collected.`)
+          } else {
+            setPhase('play')
+            setAnnounce(`Line cleared! ${nextCollected.filter(Boolean).length} of 4 golden targets collected.`)
+          }
         }
       }, 430)
     } else {
